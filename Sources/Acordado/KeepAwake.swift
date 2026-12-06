@@ -1,11 +1,9 @@
 import Foundation
 import IOKit.pwr_mgt
-import Observation
 
 /// Mantém o Mac acordado com as mesmas travas do `caffeinate -dims`,
 /// só que direto no IOKit, sem processo filho.
 @MainActor
-@Observable
 final class KeepAwake {
     static let shared = KeepAwake()
 
@@ -13,8 +11,11 @@ final class KeepAwake {
     /// Hora em que desliga sozinho; `nil` quando está ligado sem prazo.
     private(set) var endsAt: Date?
 
-    @ObservationIgnored private var assertions: [IOPMAssertionID] = []
-    @ObservationIgnored private var timer: Task<Void, Never>?
+    /// Chamado sempre que o estado muda, para o ícone se atualizar.
+    var onChange: (() -> Void)?
+
+    private var assertions: [IOPMAssertionID] = []
+    private var timer: Task<Void, Never>?
 
     /// Equivalentes às flags do caffeinate: -d, -i, -m, -s.
     /// A última (-s) só vale com o Mac na tomada, igual ao caffeinate.
@@ -55,6 +56,7 @@ final class KeepAwake {
         }
 
         isOn = !assertions.isEmpty
+        onChange?()
     }
 
     func turnOff() {
@@ -66,6 +68,7 @@ final class KeepAwake {
         }
         assertions.removeAll()
         isOn = false
+        onChange?()
     }
 
     func toggle() {

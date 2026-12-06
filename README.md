@@ -2,10 +2,10 @@
 
 Um app minúsculo para a barra de menus do macOS que impede o Mac de dormir. Um clique liga, outro desliga.
 
-É o `caffeinate -dims` com um botão: nativo, em SwiftUI, sem dependências e sem processo rodando escondido no terminal.
+É o `caffeinate -dims` com um botão: nativo, em Swift, sem dependências e sem processo rodando escondido no terminal.
 
 ```
- ☕
+ ☕  clique: liga ou desliga · botão direito: opções
 ┌──────────────────────────────┐
 │ ✓ Manter o Mac acordado      │
 │   Desliga às 18:30           │
@@ -25,7 +25,7 @@ O Acordado resolve isso com um ícone: xícara cheia quer dizer ligado, xícara 
 
 ## Recursos
 
-- **Liga e desliga** pela barra de menus.
+- **Liga e desliga com um clique** no ícone.
 - **Liga com prazo** (30 minutos, 1, 2 ou 4 horas) e desliga sozinho no fim.
 - **Controle pelo terminal** por URL, para usar em atalhos e scripts.
 - **Abre ao iniciar sessão**, se você quiser.
@@ -48,11 +48,11 @@ cp -R build/Acordado.app /Applications/
 open /Applications/Acordado.app
 ```
 
-A xícara aparece na barra de menus. Para o app abrir sozinho quando você liga o Mac, marque **Abrir ao iniciar sessão** no menu.
+A xícara aparece na barra de menus. Para o app abrir sozinho quando você liga o Mac, clique nela com o botão direito e marque **Abrir ao iniciar sessão**.
 
 ### Atualização
 
-Feche o app pelo menu (**Sair**) e repita a instalação a partir de `git pull`:
+Feche o app (botão direito na xícara, **Sair**) e repita a instalação a partir de `git pull`:
 
 ```bash
 git pull
@@ -64,7 +64,7 @@ open /Applications/Acordado.app
 
 ### Remoção
 
-Desmarque **Abrir ao iniciar sessão**, escolha **Sair** e apague o app:
+No menu do botão direito, desmarque **Abrir ao iniciar sessão**, escolha **Sair** e apague o app:
 
 ```bash
 rm -rf /Applications/Acordado.app
@@ -74,10 +74,19 @@ rm -rf /Applications/Acordado.app
 
 ### Pela barra de menus
 
+| Gesto no ícone | O que faz |
+| --- | --- |
+| **Clique** | Liga ou desliga na hora. |
+| **Botão direito** (ou Control-clique, ou Option-clique) | Abre o menu de opções. |
+
+Deixe o ponteiro parado sobre a xícara para ver se está ligado e até quando.
+
+O menu de opções:
+
 | Item | O que faz |
 | --- | --- |
 | **Manter o Mac acordado** | Liga ou desliga, sem prazo. |
-| **Ligar por** | Liga por um tempo fixo. O menu passa a mostrar a hora em que desliga. |
+| **Ligar por** | Liga por um tempo fixo. O menu e a dica do ícone passam a mostrar a hora em que desliga. |
 | **Abrir ao iniciar sessão** | Abre o app sozinho quando você entra no Mac. |
 | **Sair** | Fecha o app. O Mac volta a dormir normalmente. |
 
@@ -134,9 +143,12 @@ Duas coisas que ele **não** faz, assim como o `caffeinate`:
 | Arquivo | Conteúdo |
 | --- | --- |
 | [`Sources/Acordado/KeepAwake.swift`](Sources/Acordado/KeepAwake.swift) | As travas de energia, o prazo e os comandos por URL. |
-| [`Sources/Acordado/AcordadoApp.swift`](Sources/Acordado/AcordadoApp.swift) | O ícone e o menu. |
+| [`Sources/Acordado/StatusItemController.swift`](Sources/Acordado/StatusItemController.swift) | O ícone, os cliques e o menu, em AppKit. |
+| [`Sources/Acordado/AcordadoApp.swift`](Sources/Acordado/AcordadoApp.swift) | A entrada do app, em SwiftUI, e o recebimento dos endereços `acordado://`. |
 | [`Support/Info.plist`](Support/Info.plist) | Identidade do app e o registro do endereço `acordado://`. |
 | [`build.sh`](build.sh) | Compila e monta o `Acordado.app`. |
+
+O ícone é feito em AppKit porque o `MenuBarExtra` do SwiftUI sempre abre um menu no clique, e a ideia aqui é o clique já ligar.
 
 O projeto é um pacote Swift comum. Para compilar sem montar o app:
 
