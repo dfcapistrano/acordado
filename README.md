@@ -143,3 +143,7 @@ O projeto é um pacote Swift comum. Para compilar sem montar o app:
 ```bash
 swift build
 ```
+
+## Licença
+
+[MIT](LICENSE). Use, modifique e distribua à vontade.
